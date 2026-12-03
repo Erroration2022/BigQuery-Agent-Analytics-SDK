@@ -218,7 +218,22 @@ class TestHelpers:
     metric_names = [metric.name for metric in evaluator._metrics]
 
     assert evaluator.name == STREAMING_EVALUATOR_PROFILE
-    assert metric_names == ["latency", "error_rate", "turn_count"]
+    assert metric_names == ["latency", "error_rate", "session_errors", "turn_count"]
+
+  def test_streaming_profile_fails_sessions_with_has_error(self):
+    evaluator = build_streaming_observability_evaluator()
+    summary = {
+        "session_id": "sess-llm-error",
+        "avg_latency_ms": 100.0,
+        "tool_calls": 0,
+        "tool_errors": 0,
+        "turn_count": 1,
+        "has_error": True,
+    }
+    score = evaluator.evaluate_session(summary)
+    assert score.scores["error_rate"] == 1.0
+    assert score.scores["session_errors"] == 0.0
+    assert score.passed is False
 
   def test_dedupe_key_is_stable(self):
     first = build_trigger_dedupe_key(
