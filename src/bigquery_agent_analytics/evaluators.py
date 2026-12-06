@@ -738,7 +738,10 @@ WITH session_traces AS (
       '\\n' ORDER BY timestamp
     ) AS trace_text,
     ARRAY_AGG(
-      JSON_VALUE(content, '$.response')
+      COALESCE(
+        JSON_VALUE(content, '$.response'),
+        JSON_VALUE(content, '$.text_summary')
+      )
       IGNORE NULLS
       ORDER BY timestamp DESC
       LIMIT 1
@@ -782,7 +785,10 @@ WITH session_traces AS (
       '\\n' ORDER BY timestamp
     ) AS trace_text,
     ARRAY_AGG(
-      JSON_VALUE(content, '$.response')
+      COALESCE(
+        JSON_VALUE(content, '$.response'),
+        JSON_VALUE(content, '$.text_summary')
+      )
       IGNORE NULLS
       ORDER BY timestamp DESC
       LIMIT 1
