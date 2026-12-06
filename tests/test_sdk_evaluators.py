@@ -328,6 +328,15 @@ class TestAIGenerateJudgeBatchQuery:
     assert "ML.GENERATE_TEXT" in LLM_JUDGE_BATCH_QUERY
     assert "ml_generate_text_result" in LLM_JUDGE_BATCH_QUERY
 
+  def test_final_response_coalesces_text_summary(self):
+    """final_response must match SessionTrace / ADK text_summary paths."""
+    for query in (AI_GENERATE_JUDGE_BATCH_QUERY, LLM_JUDGE_BATCH_QUERY):
+      assert "JSON_VALUE(content, '$.text_summary')" in query
+      assert (
+          "COALESCE(\n        JSON_VALUE(content, '$.response'),\n"
+          "        JSON_VALUE(content, '$.text_summary')"
+      ) in query
+
 
 class TestSessionSummaryQuery:
   """Tests for SESSION_SUMMARY_QUERY token fields."""
