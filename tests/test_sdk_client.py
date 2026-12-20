@@ -793,6 +793,19 @@ class TestAutoDetectTable:
           bq_client=mock_bq,
       )
 
+  def test_auto_raises_when_detection_query_fails(self):
+    mock_bq = _mock_bq_client()
+    mock_bq.query.side_effect = RuntimeError("permission denied")
+
+    with pytest.raises(RuntimeError, match="permission denied"):
+      Client(
+          project_id="proj",
+          dataset_id="ds",
+          table_id="auto",
+          verify_schema=False,
+          bq_client=mock_bq,
+      )
+
 
 class TestDoctor:
   """Tests for Client.doctor() (Feature #5)."""

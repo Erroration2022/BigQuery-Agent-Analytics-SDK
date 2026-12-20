@@ -417,14 +417,11 @@ class Client:
           f"{self.project_id}.{self.dataset_id}. "
           f"Expected one of: {_AUTO_DETECT_TABLES}"
       )
+    except ValueError:
+      raise
     except Exception as e:
-      if isinstance(e, ValueError):
-        raise
-      logger.warning(
-          "Table auto-detection failed: %s. " "Falling back to 'agent_events'.",
-          e,
-      )
-      return "agent_events"
+      logger.warning("Table auto-detection failed: %s", e)
+      raise
 
   # -------------------------------------------------------------- #
   # Diagnostics                                                      #
