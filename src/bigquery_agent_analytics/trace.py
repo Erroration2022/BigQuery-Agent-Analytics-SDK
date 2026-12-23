@@ -774,7 +774,7 @@ class Trace:
       if span.event_type == "LLM_RESPONSE":
         c = span.content
         if isinstance(c, dict):
-          result = c.get("response")
+          result = c.get("response") or c.get("text_summary")
           if result:
             return result
         elif c:

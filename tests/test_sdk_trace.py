@@ -383,6 +383,20 @@ class TestTrace:
     trace = Trace(trace_id="t", session_id="s", spans=spans)
     assert trace.final_response == "From LLM"
 
+  def test_final_response_text_summary_on_llm_response(self):
+    """ADK may store the model turn in text_summary when response is absent."""
+    ts = datetime.now(timezone.utc)
+    spans = [
+        Span(
+            event_type="LLM_RESPONSE",
+            agent="agent",
+            timestamp=ts,
+            content={"text_summary": "Summary-only LLM turn"},
+        ),
+    ]
+    trace = Trace(trace_id="t", session_id="s", spans=spans)
+    assert trace.final_response == "Summary-only LLM turn"
+
   def test_tool_calls_includes_tool_origin(self):
     """tool_origin from content is included in tool_calls."""
     ts = datetime.now(timezone.utc)
